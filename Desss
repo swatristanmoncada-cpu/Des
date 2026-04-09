@@ -1,0 +1,54 @@
+-- Steal a Brainrot: Custom Script Hub
+local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
+local Window = OrionLib:MakeWindow({Name = "Brainrot Hub", HidePremium = false, SaveConfig = true, ConfigFolder = "BrainrotConfig"})
+
+-- Variables for logic
+local desyncActive = false
+local strength = 10
+
+-- Main Menu Tabs
+local CombatTab = Window:MakeTab({
+    Name = "Combat",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+-- Toggles and Sliders
+CombatTab:AddToggle({
+    Name = "Anti-Hit / Desync",
+    Default = false,
+    Callback = function(Value)
+        desyncActive = Value
+    end    
+})
+
+CombatTab:AddSlider({
+    Name = "Desync Intensity",
+    Min = 5,
+    Max = 100,
+    Default = 10,
+    Color = Color3.fromRGB(255, 50, 50),
+    Increment = 1,
+    ValueName = "Strength",
+    Callback = function(Value)
+        strength = Value
+    end    
+})
+
+-- Core Anti-Hit Logic
+-- This loop runs every frame to desync your hitbox from your model
+game:GetService("RunService").Heartbeat:Connect(function()
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    
+    if desyncActive and hrp then
+        local originalVelocity = hrp.Velocity
+        -- Flickering velocity confuses the server's position tracking
+        hrp.Velocity = Vector3.new(0, strength * 50, 0)
+        game:GetService("RunService").RenderStepped:Wait()
+        hrp.Velocity = originalVelocity
+    end
+end)
+
+OrionLib:Init()
